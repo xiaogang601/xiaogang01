@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录 - 工具导航系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .login-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25);
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo i {
+            font-size: 50px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .logo h1 {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .logo p {
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #eaeaea;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+        
+        .form-group input.error {
+            border-color: #ff3b30;
+        }
+        
+        .error-message {
+            color: #ff3b30;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .remember input {
+            width: auto;
+        }
+        
+        .remember label {
+            font-size: 14px;
+            color: #666;
+            margin: 0;
+        }
+        
+        .forgot-password {
+            font-size: 14px;
+        }
+        
+        .forgot-password a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .divider {
+            text-align: center;
+            margin: 25px 0;
+            position: relative;
+        }
+        
+        .divider:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 100%;
+            height: 1px;
+            background: #eee;
+        }
+        
+        .divider span {
+            background: white;
+            padding: 0 15px;
+            color: #999;
+            font-size: 14px;
+            position: relative;
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 15px;
+            color: #666;
+        }
+        
+        .register-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: none;
+        }
+        
+        .alert.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+        }
+        
+        .demo-accounts {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .demo-accounts h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .demo-accounts ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .demo-accounts li {
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .demo-accounts .copy-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 600px) {
+            .login-card {
+                padding: 30px 25px;
+            }
+            
+            .logo h1 {
+                font-size: 1.8rem;
+            }
+            
+            .remember-forgot {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo">
+                <i class="fas fa-tools"></i>
+                <h1>用户登录</h1>
+                <p>登录以管理您的工具导航</p>
+            </div>
+            
+            <div id="alertMessage" class="alert"></div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginInput">用户名或邮箱 *</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="loginInput" placeholder="请输入用户名或邮箱" required>
+                    </div>
+                    <div id="loginError" class="error-message"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">密码 *</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" placeholder="请输入密码" required>
+                        <button type="button" class="password-toggle" id="passwordToggle">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div id="passwordError" class="error-message"></div>
+                </div>
+                
+                <div class="remember-forgot">
+                    <div class="remember">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">记住我</label>
+                    </div>
+                    <div class="forgot-password">
+                        <a href="#" id="forgotPasswordLink">忘记密码？</a>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> 登录
+                </button>
+                
+                <div class="divider">
+                    <span>或</span>
+                </div>
+                
+                <div class="register-link">
+                    还没有账号？ <a href="register.html">立即注册</a>
+                </div>
+            </form>
+            
+           
+        </div>
+    </div>
+
+    <script>
+        // 密码可见性切换
+        document.getElementById('passwordToggle').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        });
+        
+        // 显示提示信息
+        function showAlert(message, type = 'error') {
+            const alertElement = document.getElementById('alertMessage');
+            alertElement.textContent = message;
+            alertElement.className = `alert alert-${type} show`;
+            
+            // 5秒后自动隐藏
+            setTimeout(() => {
+                alertElement.classList.remove('show');
+            }, 5000);
+        }
+        
+        // 验证表单
+        function validateForm() {
+            let isValid = true;
+            
+            // 登录输入验证
+            const loginInput = document.getElementById('loginInput').value.trim();
+            const loginError = document.getElementById('loginError');
+            
+            if (!loginInput) {
+                loginError.textContent = '请输入用户名或邮箱';
+                loginError.classList.add('show');
+                document.getElementById('loginInput').classList.add('error');
+                isValid = false;
+            } else {
+                loginError.classList.remove('show');
+                document.getElementById('loginInput').classList.remove('error');
+            }
+            
+            // 密码验证
+            const password = document.getElementById('password').value;
+            const passwordError = document.getElementById('passwordError');
+            
+            if (!password) {
+                passwordError.textContent = '请输入密码';
+                passwordError.classList.add('show');
+                document.getElementById('password').classList.add('error');
+                isValid = false;
+            } else {
+                passwordError.classList.remove('show');
+                document.getElementById('password').classList.remove('error');
+            }
+            
+            return isValid;
+        }
+        
+        // 验证用户凭据
+        function authenticateUser(loginInput, password) {
+            const users = JSON.parse(localStorage.getItem('toolNavUsers') || '[]');
+            
+            // 查找用户
+            const user = users.find(user => 
+                (user.username === loginInput || user.email === loginInput) && 
+                user.password === password
+            );
+            
+            return user;
+        }
+        
+        // 确保演示账号存在
+        function ensureDemoAccounts() {
+            const users = JSON.parse(localStorage.getItem('toolNavUsers') || '[]');
+            
+            // 演示账号数据
+            const demoAccounts = [
+                {
+                    id: 'demo_user_001',
+                    username: 'demo_user',
+                    email: 'demo@example.com',
+                    password: 'demo123',
+                    displayName: '演示用户',
+                    createdAt: new Date().toISOString(),
+                    role: 'user',
+                    tools: []
+                },
+                {
+                    id: 'demo_admin_001',
+                    username: 'demo_admin',
+                    email: 'admin@example.com',
+                    password: 'admin123',
+                    displayName: '演示管理员',
+                    createdAt: new Date().toISOString(),
+                    role: 'admin',
+                    tools: []
+                }
+            ];
+            
+            let created = false;
+            
+            // 检查并添加演示账号
+            demoAccounts.forEach(demoAccount => {
+                const existingUser = users.find(user => user.username === demoAccount.username);
+                if (!existingUser) {
+                    users.push(demoAccount);
+                    created = true;
+                    console.log(`创建演示账号: ${demoAccount.username}`);
+                }
+            });
+            
+            if (created) {
+                localStorage.setItem('toolNavUsers', JSON.stringify(users));
+                console.log('演示账号已创建/更新');
+            }
+            
+            return demoAccounts;
+        }
+        
+        // 显示演示账号
+        function displayDemoAccounts() {
+            // 确保演示账号存在
+            const demoAccounts = ensureDemoAccounts();
+            
+            const demoAccountsList = document.getElementById('demoAccountsList');
+            
+            demoAccountsList.innerHTML = demoAccounts.map(account => `
+                <li>
+                    <span><strong>${account.displayName}</strong> (${account.role === 'admin' ? '管理员' : '普通用户'})</span>
+                    <button class="copy-btn" data-username="${account.username}" data-password="${account.password}">
+                        <i class="fas fa-copy"></i> 复制
+                    </button>
+                </li>
+            `).join('');
+            
+            // 添加复制功能
+            document.querySelectorAll('.copy-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const username = this.getAttribute('data-username');
+                    const password = this.getAttribute('data-password');
+                    
+                    // 填充登录表单
+                    document.getElementById('loginInput').value = username;
+                    document.getElementById('password').value = password;
+                    
+                    showAlert(`已填充 ${username} 的登录信息`, 'success');
+                });
+            });
+        }
+        
+        // 表单提交
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 验证表单
+            if (!validateForm()) {
+                return;
+            }
+            
+            // 获取表单数据
+            const loginInput = document.getElementById('loginInput').value.trim();
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            
+            // 验证用户凭据
+            const user = authenticateUser(loginInput, password);
+            
+            if (user) {
+                // 登录成功
+                showAlert('登录成功！正在跳转...', 'success');
+                
+                // 禁用登录按钮
+                const loginBtn = document.getElementById('loginBtn');
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 登录成功，正在跳转...';
+                
+                // 保存用户会话
+                localStorage.setItem('toolNavCurrentUser', JSON.stringify(user));
+                
+                // 如果选择"记住我"，保存到sessionStorage以便页面刷新后保持登录状态
+                if (rememberMe) {
+                    sessionStorage.setItem('toolNavRememberMe', 'true');
+                }
+                
+                // 2秒后跳转到首页
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+            } else {
+                // 登录失败
+                showAlert('用户名/邮箱或密码错误，请重试', 'error');
+                document.getElementById('passwordError').textContent = '用户名/邮箱或密码错误';
+                document.getElementById('passwordError').classList.add('show');
+                document.getElementById('password').classList.add('error');
+            }
+        });
+        
+        // 忘记密码功能
+        document.getElementById('forgotPasswordLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('忘记密码功能\n\n由于这是演示系统且数据存储在本地，无法重置密码。\n\n您可以：\n1. 注册新账号\n2. 清除浏览器数据后重新注册\n3. 使用演示账号登录');
+        });
+        
+        // 如果用户已登录，跳转到首页
+        window.addEventListener('load', function() {
+            const currentUser = JSON.parse(localStorage.getItem('toolNavCurrentUser') || 'null');
+            if (currentUser) {
+                window.location.href = 'index.html';
+            }
+            
+            // 显示演示账号
+            displayDemoAccounts();
+            
+            // 调试信息：检查是否有演示账号
+            const users = JSON.parse(localStorage.getItem('toolNavUsers') || '[]');
+            console.log('当前用户列表:', users.map(u => ({username: u.username, role: u.role})));
+        });
+    </script>
+</body>
+</html>
